@@ -8,6 +8,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,7 +54,7 @@ fun TourtipAndroidView(
     highlightPadding: Dp = 8.dp,
     targetToTooltipSpacing: Dp = 4.dp,
     overlayRenderer: OverlayRenderer = CircularRenderer(),
-    customTooltip: (@Composable () -> Unit),
+    customTooltip: (@Composable (Modifier) -> Unit),
 ) {
     val density = LocalDensity.current
     var overlayWindowOffset by remember { mutableStateOf(Offset.Zero) }
@@ -70,12 +72,12 @@ fun TourtipAndroidView(
                 .onGloballyPositioned { overlayWindowOffset = it.positionInWindow() }
                 .onSizeChanged { containerSize = it }
         ) {
-            val tooltipMaxWidth = 280.dp
             val configuration = LocalConfiguration.current
             val maxWidthPx = containerSize.width.takeIf { it > 0 }?.toFloat()
                 ?: with(density) { configuration.screenWidthDp.dp.toPx() }
             val sidePaddingPx = with(density) { 8.dp.toPx() }
-            val tooltipMaxWidthPx = with(density) { tooltipMaxWidth.toPx() }
+            val availableWidthPx = (maxWidthPx - sidePaddingPx * 2f).coerceAtLeast(0f)
+            val availableWidthDp = with(density) { availableWidthPx.toDp() }
             val screenHeightPx = containerSize.height.takeIf { it > 0 }?.toFloat()
                 ?: with(density) { configuration.screenHeightDp.dp.toPx() }
 
@@ -85,6 +87,7 @@ fun TourtipAndroidView(
                     radius = highlightRadius,
                     padding = highlightPadding
                 )
+
                 else -> overlayRenderer
             }
 
@@ -100,12 +103,16 @@ fun TourtipAndroidView(
 
             val targetRect = state.targetRect!!
             var measuredTooltipWidthPx by remember { mutableFloatStateOf(0f) }
+
+            val effectiveTooltipWidthPx = measuredTooltipWidthPx.takeIf { it > 0f }
+                ?.coerceAtMost((maxWidthPx - sidePaddingPx * 2f).coerceAtLeast(0f))
+                ?: availableWidthPx
             val tooltipPositioner = BelowTargetPositioner()
             val tooltipStartXPx = tooltipPositioner.computeStartX(
                 maxWidthPx = maxWidthPx,
                 target = targetRect,
-                measuredTooltipWidthPx = if (measuredTooltipWidthPx > 0f) measuredTooltipWidthPx else null,
-                tooltipMaxWidthPx = tooltipMaxWidthPx,
+                measuredTooltipWidthPx = measuredTooltipWidthPx.takeIf { it > 0f },
+                tooltipMaxWidthPx = effectiveTooltipWidthPx,
                 sidePaddingPx = sidePaddingPx
             )
             val tooltipYStartPx = tooltipPositioner.computeStartY(
@@ -114,8 +121,7 @@ fun TourtipAndroidView(
                 spacingPx = with(density) { targetToTooltipSpacing.toPx() }
             )
             DrawArrow(
-                measuredTooltipWidthPx,
-                tooltipMaxWidthPx,
+                effectiveTooltipWidthPx,
                 targetRect,
                 density,
                 tooltipStartXPx,
@@ -148,7 +154,7 @@ fun TourtipAndroidView(
                     .onGloballyPositioned { measuredTooltipWidthPx = it.size.width.toFloat() },
                 contentAlignment = Alignment.TopStart
             ) {
-                customTooltip()
+                customTooltip(Modifier.widthIn(max = availableWidthDp))
             }
         }
     }
@@ -158,14 +164,12 @@ fun TourtipAndroidView(
 @Composable
 fun DrawArrow(
     measuredTooltipWidthPx: Float,
-    tooltipMaxWidthPx: Float,
     target: Rect,
     density: Density,
     tooltipStartXPx: Float,
     tooltipYStartPx: Float
 ) {
-    val tooltipWidthForArrow =
-        if (measuredTooltipWidthPx > 0f) measuredTooltipWidthPx else tooltipMaxWidthPx
+    val tooltipWidthForArrow = measuredTooltipWidthPx
     val targetCenterX = (target.left + target.right) / 2f
     val cornerInsetPx = with(density) { 12.dp.toPx() + 4.dp.toPx() }
     val arrowBasePx = with(density) { 16.dp.toPx() }

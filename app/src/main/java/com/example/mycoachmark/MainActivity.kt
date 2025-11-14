@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,22 +41,22 @@ class MainActivity : ComponentActivity() {
             MyCoachMarkTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     val context = LocalContext.current
-                        val coachmarkState = rememberCoachmarkState(initiallyVisible = true)
+                    val coachmarkState = rememberCoachmarkState(initiallyVisible = true)
 
-                        AndroidViewContentTest(
-                            innerPadding,
-                            context,
-                            coachmarkState,
-                            { actionClick(context) },
-                            "AndroidView"
-                        )
+                    AndroidViewContentTest(
+                        innerPadding,
+                        context,
+                        coachmarkState,
+                        { actionClick(context) },
+                        "AndroidView"
+                    )
 //                        ComposeContentTest(
 //                            innerPadding,
 //                            context,
 //                            coachmarkState,
 //                        ) { actionClick(context) }
-                    }
                 }
+            }
         }
     }
 
@@ -119,9 +120,9 @@ fun AndroidViewContentTest(
             state = coachmarkState,
             onDismiss = { coachmarkState.dismiss() },
             onTargetClick = { actionClick(context) }
-        ) {
+        ) { modifier ->
             Tooltip(
-                modifier = Modifier
+                modifier = modifier
                     .focusable(),
                 padding = 16.dp
             ) {
@@ -146,7 +147,7 @@ fun ComposeContentTest(
 
         Text(
             modifier = Modifier
-                .padding(64.dp)
+                .align(alignment = Alignment.Center)
                 .tourtipComposableTarget(coachmarkState),
             text = "Teste com compose"
         )
@@ -157,9 +158,9 @@ fun ComposeContentTest(
             targetToTooltipSpacing = 32.dp,
             onDismiss = { coachmarkState.dismiss() },
             onTargetClick = { actionClick(context) }
-        ) {
+        ) { modifier ->
             Tooltip(
-                modifier = Modifier
+                modifier = modifier
                     .focusable(),
                 padding = 16.dp
             ) {
