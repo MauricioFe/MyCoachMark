@@ -17,12 +17,14 @@ class HeaderView @JvmOverloads constructor(
 
 
     private val btnBack: ImageButton
-    private val btnAction: ImageButton
+    private val btnAction1: ImageButton
+    private val btnAction2: ImageButton
     private val tvTitle: TextView
 
 
     var onBackClick: (() -> Unit)? = null
-    var onActionClick: (() -> Unit)? = null
+    var onAction1Click: (() -> Unit)? = null
+    var onAction2Click: (() -> Unit)? = null
 
 
     init {
@@ -30,13 +32,15 @@ class HeaderView @JvmOverloads constructor(
 
 
         btnBack = findViewById(R.id.btnBack)
-        btnAction = findViewById(R.id.btnAction)
+        btnAction1 = findViewById(R.id.btnAction1)
+        btnAction2 = findViewById(R.id.btnAction2)
         tvTitle = findViewById(R.id.tvTitle)
 
 
 // Default listeners to call the lambdas
         btnBack.setOnClickListener { onBackClick?.invoke() }
-        btnAction.setOnClickListener { onActionClick?.invoke() }
+        btnAction1.setOnClickListener { onAction1Click?.invoke() }
+        btnAction2.setOnClickListener { onAction2Click?.invoke() }
 
 
 // Read custom attributes
@@ -49,14 +53,14 @@ class HeaderView @JvmOverloads constructor(
 
 
             tvTitle.text = title ?: tvTitle.text
-            btnAction.visibility = if (showAction) View.VISIBLE else View.GONE
-            if (actionIcon != -1) btnAction.setImageResource(actionIcon)
+            btnAction1.visibility = if (showAction) View.VISIBLE else View.GONE
+            if (actionIcon != -1) btnAction1.setImageResource(actionIcon)
         }
     }
 
 
     // Helpers to update UI from code
     fun setTitle(text: CharSequence) { tvTitle.text = text }
-    fun showAction(show: Boolean) { btnAction.visibility = if (show) View.VISIBLE else View.GONE }
-    fun setActionIcon(resId: Int) { btnAction.setImageResource(resId) }
+    fun showAction(show: Boolean) { btnAction1.visibility = if (show) View.VISIBLE else View.GONE }
+    fun setActionIcon(resId: Int) { btnAction1.setImageResource(resId) }
 }

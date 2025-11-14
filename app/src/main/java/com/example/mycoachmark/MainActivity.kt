@@ -15,13 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ComposableTarget
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.mycoachmark.tourtip.Tooltip
@@ -45,28 +40,22 @@ class MainActivity : ComponentActivity() {
             MyCoachMarkTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     val context = LocalContext.current
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(innerPadding),
-                    ) {
                         val coachmarkState = rememberCoachmarkState(initiallyVisible = true)
 
-//                        AndroidViewContentTest(
-//                            innerPadding,
-//                            context,
-//                            coachmarkState,
-//                            { actionClick(context) },
-//                            "AndroidView"
-//                        )
-                        ComposeContentTest(
+                        AndroidViewContentTest(
                             innerPadding,
                             context,
                             coachmarkState,
-                        ) { actionClick(context) }
+                            { actionClick(context) },
+                            "AndroidView"
+                        )
+//                        ComposeContentTest(
+//                            innerPadding,
+//                            context,
+//                            coachmarkState,
+//                        ) { actionClick(context) }
                     }
                 }
-            }
         }
     }
 
@@ -107,7 +96,7 @@ fun AndroidViewContentTest(
                             Toast.LENGTH_SHORT
                         ).show()
                     }
-                    this.onActionClick = {
+                    this.onAction1Click = {
                         actionClick(context)
                     }
                 }
@@ -117,7 +106,7 @@ fun AndroidViewContentTest(
                 it.setTitle(title)
                 it.showAction(true)
                 it.onBackClick = {}
-                it.onActionClick = { }
+                it.onAction1Click = { }
             },
             anchorSelector = {
                 it.findByContentDescriptionContains("Ação")
