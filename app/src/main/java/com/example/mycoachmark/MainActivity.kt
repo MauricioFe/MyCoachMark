@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,7 +24,7 @@ import com.example.mycoachmark.tourtip.TourtipAndroidView
 import com.example.mycoachmark.tourtip.TourtipComposable
 import com.example.mycoachmark.tourtip.overlay.RoundedRectRenderer
 import com.example.mycoachmark.tourtip.state.TourtipState
-import com.example.mycoachmark.tourtip.state.rememberCoachmarkState
+import com.example.mycoachmark.tourtip.state.rememberTourtipState
 import com.example.mycoachmark.tourtip.state.tourtipAndroidViewTarget
 import com.example.mycoachmark.tourtip.state.tourtipComposableTarget
 import com.example.mycoachmark.ui.theme.MyCoachMarkTheme
@@ -41,7 +40,7 @@ class MainActivity : ComponentActivity() {
             MyCoachMarkTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     val context = LocalContext.current
-                    val coachmarkState = rememberCoachmarkState(initiallyVisible = true)
+                    val coachmarkState = rememberTourtipState(initiallyVisible = true)
 
                     AndroidViewContentTest(
                         innerPadding,

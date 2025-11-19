@@ -15,17 +15,14 @@ class BlockOutsideForwardTargetStrategy : TargetClickStrategy {
             val down = awaitFirstDown(requireUnconsumed = false)
             val insideTarget = localTarget?.contains(down.position) == true
             if (insideTarget) {
-                // Block underlying and forward click to target (Android View) when available
                 currentEvent.changes.forEach { it.consume() }
                 onTargetClick?.invoke()
                 onDismiss?.invoke()
-                // Consume remaining events of this gesture
                 do {
                     val e = awaitPointerEvent()
                     e.changes.forEach { it.consume() }
                 } while (currentEvent.changes.any { it.pressed })
             } else {
-                // Block completely
                 var e = currentEvent
                 e.changes.forEach { it.consume() }
                 do {

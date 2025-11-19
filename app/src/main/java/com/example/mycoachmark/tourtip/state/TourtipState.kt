@@ -33,7 +33,7 @@ class TourtipState(initiallyVisible: Boolean = false) {
     }
 }
 @Composable
-fun rememberCoachmarkState(initiallyVisible: Boolean = false): TourtipState {
+fun rememberTourtipState(initiallyVisible: Boolean = false): TourtipState {
     return remember { TourtipState(initiallyVisible) }
 }
 
