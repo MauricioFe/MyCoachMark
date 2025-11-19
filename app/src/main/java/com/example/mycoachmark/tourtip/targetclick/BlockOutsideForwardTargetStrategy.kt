@@ -18,10 +18,12 @@ class BlockOutsideForwardTargetStrategy : TargetClickStrategy {
                 currentEvent.changes.forEach { it.consume() }
                 onTargetClick?.invoke()
                 onDismiss?.invoke()
-                do {
-                    val e = awaitPointerEvent()
+                var e = awaitPointerEvent()
+                e.changes.forEach { it.consume() }
+                while (e.changes.any { it.pressed }) {
+                    e = awaitPointerEvent()
                     e.changes.forEach { it.consume() }
-                } while (currentEvent.changes.any { it.pressed })
+                }
             } else {
                 var e = currentEvent
                 e.changes.forEach { it.consume() }

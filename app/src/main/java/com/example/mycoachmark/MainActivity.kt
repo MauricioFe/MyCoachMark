@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,8 +30,8 @@ import com.example.mycoachmark.tourtip.state.tourtipAndroidViewTarget
 import com.example.mycoachmark.tourtip.state.tourtipComposableTarget
 import com.example.mycoachmark.ui.theme.MyCoachMarkTheme
 import com.example.mycoachmark.view.HeaderView
-import com.example.testheader.coachmark.interop.AndroidViewCoachmarkTarget
-import com.example.testheader.coachmark.interop.findByContentDescriptionContains
+import com.example.mycoachmark.tourtip.interop.AndroidViewCoachmarkTarget
+import com.example.mycoachmark.tourtip.interop.findByContentDescriptionContains
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,6 +55,8 @@ class MainActivity : ComponentActivity() {
 //                        context,
 //                        coachmarkState,
 //                    ) { actionClick(context) }
+
+
                 }
             }
         }
@@ -113,7 +116,13 @@ fun AndroidViewContentTest(
             }
         )
 
-
+        Button(
+            modifier = Modifier.align(Alignment.Center),
+            onClick = {
+                Toast.makeText(context, "Bacon", Toast.LENGTH_SHORT).show()
+            }) {
+            Text("Center")
+        }
 
         Coachmark(
             state = coachmarkState,

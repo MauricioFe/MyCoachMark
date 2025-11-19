@@ -1,4 +1,4 @@
-package com.example.testheader.coachmark.interop
+package com.example.mycoachmark.tourtip.interop
 
 import android.content.res.Resources
 import android.view.View
