@@ -17,13 +17,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -36,8 +40,10 @@ import com.example.mycoachmark.tourtip.state.TourtipState
 import com.example.mycoachmark.tourtip.targetclick.BlockOutsideForwardTargetStrategy
 import kotlin.math.roundToInt
 
+enum class TargetType { Compose, AndroidView }
+
 @Composable
-fun TourtipComposable(
+fun Coachmark(
     modifier: Modifier = Modifier,
     state: TourtipState,
     onTargetClick: (() -> Unit)?,
@@ -46,9 +52,11 @@ fun TourtipComposable(
     highlightPadding: Dp = 8.dp,
     targetToTooltipSpacing: Dp = 4.dp,
     overlayRenderer: OverlayRenderer = CircularRenderer(),
+    targetType: TargetType = TargetType.AndroidView,
     customTooltip: (@Composable (Modifier) -> Unit),
 ) {
     val density = LocalDensity.current
+    var overlayWindowOffset by remember { mutableStateOf(Offset.Zero) }
     var containerSize by remember { mutableStateOf(IntSize.Zero) }
 
     AnimatedVisibility(
@@ -60,7 +68,7 @@ fun TourtipComposable(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .onGloballyPositioned {it.positionInParent() }
+                .onGloballyPositioned { overlayWindowOffset = it.positionInWindow() }
                 .onSizeChanged { containerSize = it }
         ) {
             val configuration = LocalConfiguration.current
@@ -78,13 +86,24 @@ fun TourtipComposable(
                     radius = highlightRadius,
                     padding = highlightPadding
                 )
+
                 else -> overlayRenderer
             }
-            val targetRect = state.targetRect!!
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                renderer.draw(this, targetRect, Color.Black.copy(alpha = 0.6f))
+
+            val localTarget = state.targetRect?.let { tr ->
+                if (targetType == TargetType.AndroidView) {
+                    val ox = overlayWindowOffset.x
+                    val oy = overlayWindowOffset.y
+                    Rect(tr.left - ox, tr.top - oy, tr.right - ox, tr.bottom - oy)
+                } else tr
+
             }
 
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                renderer.draw(this, localTarget, Color.Black.copy(alpha = 0.6f))
+            }
+
+            val targetRect = state.targetRect!!
             var measuredTooltipWidthPx by remember { mutableFloatStateOf(0f) }
 
             val effectiveTooltipWidthPx = measuredTooltipWidthPx.takeIf { it > 0f }
@@ -111,15 +130,14 @@ fun TourtipComposable(
                 tooltipYStartPx
             )
 
-            // Input handling: blocks outside, forwards click (AndroidView) or allows pass-through (Compose)
             val targetClick = BlockOutsideForwardTargetStrategy()
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .pointerInput(targetRect, onTargetClick) {
+                    .pointerInput(localTarget, onTargetClick) {
                         with(targetClick) {
                             this@pointerInput.handle(
-                                targetRect,
+                                localTarget,
                                 onTargetClick,
                                 onDismiss
                             )
@@ -140,5 +158,33 @@ fun TourtipComposable(
                 customTooltip(Modifier.widthIn(max = availableWidthDp))
             }
         }
+    }
+}
+
+
+@Composable
+fun DrawArrow(
+    measuredTooltipWidthPx: Float,
+    target: Rect,
+    density: Density,
+    tooltipStartXPx: Float,
+    tooltipYStartPx: Float
+) {
+    val tooltipWidthForArrow = measuredTooltipWidthPx
+    val targetCenterX = (target.left + target.right) / 2f
+    val cornerInsetPx = with(density) { 12.dp.toPx() + 4.dp.toPx() }
+    val arrowBasePx = with(density) { 16.dp.toPx() }
+    val arrowHeightPx = with(density) { 8.dp.toPx() }
+    val arrowCenterX = targetCenterX.coerceAtLeast(tooltipStartXPx + cornerInsetPx)
+        .coerceAtMost(tooltipStartXPx + tooltipWidthForArrow - cornerInsetPx)
+
+    Canvas(modifier = Modifier.fillMaxSize()) {
+        val path = Path().apply {
+            moveTo(arrowCenterX, tooltipYStartPx - arrowHeightPx)
+            lineTo(arrowCenterX - arrowBasePx / 2f, tooltipYStartPx)
+            lineTo(arrowCenterX + arrowBasePx / 2f, tooltipYStartPx)
+            close()
+        }
+        drawPath(path = path, color = Color.White)
     }
 }

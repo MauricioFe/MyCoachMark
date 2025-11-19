@@ -5,8 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.dp
+import com.example.mycoachmark.tourtip.Coachmark
 import com.example.mycoachmark.tourtip.Tooltip
-import com.example.mycoachmark.tourtip.TourtipAndroidView
 import com.example.mycoachmark.tourtip.state.TourtipState
 import com.example.mycoachmark.tourtip.state.rememberTourtipState
 import com.example.mycoachmark.tourtip.state.tourtipAndroidViewTarget
@@ -58,7 +58,7 @@ class TourtipShortcutImpl : TourtipShortcut {
     ) {
         val realState = (state as? TourtipStateAdapter)?.unwrap()
             ?: error("Unsupported state handle implementation")
-        TourtipAndroidView(
+        Coachmark(
             modifier = modifier,
             state = realState,
             onTargetClick = onTargetClick,

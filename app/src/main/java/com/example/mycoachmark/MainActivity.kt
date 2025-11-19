@@ -19,9 +19,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.example.mycoachmark.tourtip.TargetType
 import com.example.mycoachmark.tourtip.Tooltip
-import com.example.mycoachmark.tourtip.TourtipAndroidView
-import com.example.mycoachmark.tourtip.TourtipComposable
+import com.example.mycoachmark.tourtip.Coachmark
 import com.example.mycoachmark.tourtip.overlay.RoundedRectRenderer
 import com.example.mycoachmark.tourtip.state.TourtipState
 import com.example.mycoachmark.tourtip.state.rememberTourtipState
@@ -49,11 +49,11 @@ class MainActivity : ComponentActivity() {
                         { actionClick(context) },
                         "AndroidView"
                     )
-//                        ComposeContentTest(
-//                            innerPadding,
-//                            context,
-//                            coachmarkState,
-//                        ) { actionClick(context) }
+//                    ComposeContentTest(
+//                        innerPadding,
+//                        context,
+//                        coachmarkState,
+//                    ) { actionClick(context) }
                 }
             }
         }
@@ -115,7 +115,7 @@ fun AndroidViewContentTest(
 
 
 
-        TourtipAndroidView(
+        Coachmark(
             state = coachmarkState,
             onDismiss = { coachmarkState.dismiss() },
             onTargetClick = { actionClick(context) }
@@ -151,11 +151,12 @@ fun ComposeContentTest(
             text = "Teste com compose"
         )
 
-        TourtipComposable(
+        Coachmark(
             state = coachmarkState,
             overlayRenderer = RoundedRectRenderer(),
             targetToTooltipSpacing = 32.dp,
             onDismiss = { coachmarkState.dismiss() },
+            targetType = TargetType.Compose,
             onTargetClick = { actionClick(context) }
         ) { modifier ->
             Tooltip(
